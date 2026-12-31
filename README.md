@@ -39,7 +39,7 @@ own computer. There is no gate, no login, no subscription — it's YOUR Axlion.
   the **Build Axlion DMG (Swift)** workflow runs `swift test`, builds the DMG
   with `scripts/build-dmg.sh`, smoke-tests it (mount + signature + archs), and
   uploads it as an artifact. Unsigned/ad-hoc signed (no Apple Developer
-  account): right-click → Open the first time to pass Gatekeeper.
+  account, and never the Mac App Store — always DMG): right-click → Open the first time to pass Gatekeeper.
   Axlion Cloud is a placeholder tab for now — it still needs Stripe or Apple
   IAP — so the Mac app uses **Axlion BYOK** (or local Ollama) until then.
 - **From source:** `npm install && npm start`, or `npm run serve` for the
