@@ -6,7 +6,12 @@ on:
     paths:
       - "swift/**"
       - "scripts/build-dmg.sh"
+      - "package.json"
+      - "src/**"
       - ".github/workflows/build-dmg.yml"
+
+permissions:
+  contents: write
 
 jobs:
   build-dmg:
@@ -45,3 +50,66 @@ jobs:
           name: axlion-self-host-dmg
           path: dist/*.dmg
           if-no-files-found: error
+
+  build-windows:
+    name: Windows portable zip
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build Windows zip
+        run: npx electron-builder --win zip --x64
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: axlion-self-host-windows
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-dmg, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download DMG
+        uses: actions/download-artifact@v4
+        with:
+          name: axlion-self-host-dmg
+          path: release-assets
+
+      - name: Download Windows zip
+        uses: actions/download-artifact@v4
+        with:
+          name: axlion-self-host-windows
+          path: release-assets
+
+      - name: List release assets
+        run: ls -lh release-assets
+
+      - name: Publish release v0.2.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.2.0
+          name: Axlion Self-Host v0.2.0 — ITS NEW!!!
+          body: |
+            ITS NEW!!! Axlion Self-Host downloads:
+
+            - macOS: Axlion-Self-Host-0.2.0.dmg — native Swift, universal (Intel + Apple Silicon), macOS 13+. Always DMG, never Mac App Store. Unsigned: right-click -> Open the first time.
+            - Windows: Axlion-Self-Host-0.1.0-win.zip — portable, unzip and run. Unsigned: SmartScreen may warn, More info -> Run anyway.
+
+            Your machine, your brain. Local Ollama or Axlion BYOK. Axlion Cloud is a placeholder for now (Stripe / Apple IAP still needed). No account, no gate code. MIT.
+          files: release-assets/*
+          fail_on_unmatched_files: true
