@@ -1,0 +1,47 @@
+name: Build Axlion DMG (Swift)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "swift/**"
+      - "scripts/build-dmg.sh"
+      - ".github/workflows/build-dmg.yml"
+
+jobs:
+  build-dmg:
+    name: Swift tests + universal DMG
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Swift version
+        run: swift --version
+
+      - name: Run Swift tests
+        working-directory: swift
+        run: swift test
+
+      - name: Build universal DMG
+        run: bash scripts/build-dmg.sh
+
+      - name: Smoke-test the DMG (mount, check app, verify signature)
+        run: |
+          set -euo pipefail
+          DMG="$(ls dist/*.dmg | head -n 1)"
+          echo "DMG: $DMG"
+          MOUNT="$(mktemp -d)"
+          hdiutil attach "$DMG" -mountpoint "$MOUNT" -nobrowse -readonly
+          trap 'hdiutil detach "$MOUNT" || true' EXIT
+          test -x "$MOUNT/Axlion.app/Contents/MacOS/Axlion"
+          test -f "$MOUNT/Axlion.app/Contents/Info.plist"
+          codesign --verify --deep --strict "$MOUNT/Axlion.app"
+          lipo -archs "$MOUNT/Axlion.app/Contents/MacOS/Axlion"
+          echo "smoke test passed"
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: axlion-self-host-dmg
+          path: dist/*.dmg
+          if-no-files-found: error
