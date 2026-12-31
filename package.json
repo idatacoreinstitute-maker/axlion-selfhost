@@ -44,7 +44,8 @@
           "target": "nsis"
         }
       ]
-    }
+    },
+    "artifactName": "Axlion-Self-Host-${version}-${os}.${ext}"
   },
   "description": "Axlion Self-Host \u2014 your machine, your brain. Local Ollama or BYOK.",
   "devDependencies": {
