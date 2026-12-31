@@ -1,0 +1,66 @@
+{
+  "author": "Afraz Hossain",
+  "build": {
+    "appId": "app.axlion.selfhost",
+    "dmg": {
+      "title": "Axlion Self-Host"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "category": "Utility",
+      "target": [
+        "AppImage"
+      ]
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "arch": [
+            "universal"
+          ],
+          "target": "dmg"
+        }
+      ]
+    },
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "oneClick": false,
+      "shortcutName": "Axlion Self-Host"
+    },
+    "productName": "Axlion Self-Host",
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "nsis"
+        }
+      ]
+    }
+  },
+  "description": "Axlion Self-Host \u2014 your machine, your brain. Local Ollama or BYOK.",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "MIT",
+  "main": "src/main.js",
+  "name": "axlion-selfhost",
+  "scripts": {
+    "dist:linux": "electron-builder --linux AppImage --x64",
+    "dist:mac": "electron-builder --mac dmg --universal",
+    "dist:win": "electron-builder --win nsis --x64",
+    "serve": "node -e \"require('./src/server').createServer(require('os').homedir()+'/.axlion-selfhost').listen(3777,'127.0.0.1',()=>console.log('http://127.0.0.1:3777'))\"",
+    "start": "electron .",
+    "test": "node test/brain.test.js"
+  },
+  "version": "0.1.0"
+}
